@@ -9,18 +9,15 @@
     "watch": "tsc -w",
     "test": "jest",
     "cdk": "cdk",
-    "deploy:local": "NODE_ENV=development cdk deploy --app 'npx ts-node bin/my_cdk_demo_app.ts'",
-    "deploy:prod": "NODE_ENV=production cdk deploy --app 'npx ts-node bin/my_cdk_demo_app.ts'",
-    "synth:local": "NODE_ENV=development cdk synth --app 'npx ts-node bin/my_cdk_demo_app.ts'",
-    "destroy:local": "NODE_ENV=development cdk destroy --app 'npx ts-node bin/my_cdk_demo_app.ts'",
-    "bootstrap:local": "NODE_ENV=development cdk bootstrap --app 'npx ts-node bin/my_cdk_demo_app.ts'"
-
+    "list:buckets": "aws --endpoint-url=http://localhost:4566 s3 ls",
+    "test:credentials": "aws --endpoint-url=http://localhost:4566 sts get-caller-identity"
   },
   "devDependencies": {
-    "@types/dotenv": "^6.1.1",
     "@types/jest": "^29.5.14",
     "@types/node": "22.7.9",
     "aws-cdk": "2.1026.0",
+    "aws-cdk-local": "^2.0.0",
+    "cross-env": "^7.0.3",
     "jest": "^29.7.0",
     "ts-jest": "^29.2.5",
     "ts-node": "^10.9.2",
@@ -28,7 +25,6 @@
   },
   "dependencies": {
     "aws-cdk-lib": "2.211.0",
-    "constructs": "^10.0.0",
-    "dotenv": "^17.2.2"
+    "constructs": "^10.0.0"
   }
 }

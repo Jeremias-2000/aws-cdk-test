@@ -1,6 +1,0 @@
-
-
-list localstack services ==> curl http://localhost:4566/_localstack/health
-events (aws eventbridge)
-
-https://docs.docker.com/guides/localstack/

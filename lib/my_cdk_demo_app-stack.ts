@@ -1,8 +1,6 @@
 import * as cdk from 'aws-cdk-lib';
-import { Bucket, CfnBucket } from 'aws-cdk-lib/aws-s3';
+import { Bucket } from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
-import * as lambda from 'aws-cdk-lib/aws-lambda';
-
 
 export interface MyStackProps extends cdk.StackProps {
   readonly useLocalStack?: boolean;
@@ -10,45 +8,29 @@ export interface MyStackProps extends cdk.StackProps {
 }
 
 export class MyCdkDemoAppStack extends cdk.Stack {
+  public readonly websiteBucket: Bucket;
+
   constructor(scope: Construct, id: string, props?: MyStackProps) {
     super(scope, id, props);
 
+    console.log(`🚀 Creating the  stack with LocalStack: ${props?.useLocalStack}`);
 
-    if (props?.useLocalStack && props.localStackEndpoint) {
-      console.log(`Using LocalStack at ${props.localStackEndpoint}`);
-      this.configureLocalStack(props.localStackEndpoint);
+    this.websiteBucket = new Bucket(this, 'WebsiteBucket', {
+      bucketName: 'my-website-bucket',
+      removalPolicy: cdk.RemovalPolicy.DESTROY
+    });
+
+    // Useful Outputs
+    new cdk.CfnOutput(this, 'BucketName', {
+      value: this.websiteBucket.bucketName,
+    });
+
+
+    if (props?.useLocalStack) {
+      new cdk.CfnOutput(this, 'LocalStackEndpoint', {
+        value: props.localStackEndpoint || 'http://localhost:4566',
+      });
     }
-
-    const websiteBucket = new Bucket(this, 'WebsiteBucket', {
-        websiteIndexDocument: 'index.html',
-        publicReadAccess: true,
-        removalPolicy: cdk.RemovalPolicy.DESTROY
-      });
-
-      const myFunction = new lambda.Function(this, "HelloWorldFunction", {
-        runtime: lambda.Runtime.NODEJS_20_X, // Provide any supported Node.js runtime
-        handler: "index.handler",
-        code: lambda.Code.fromInline(`
-        exports.handler = async function(event) {
-          return {
-            statusCode: 200,
-            body: JSON.stringify('Hello World!'),
-          };
-        };
-      `),
-      });
-
   }
-
-    private configureLocalStack(endpoint: string) {
-    // This sets up the AWS SDK to use LocalStack endpoints
-    process.env.AWS_S3_ENDPOINT = endpoint;
-    process.env.AWS_LAMBDA_ENDPOINT = endpoint;
-    process.env.AWS_DYNAMODB_ENDPOINT = endpoint;
-    process.env.AWS_STS_ENDPOINT = endpoint;
-    
-    // For Node.js AWS SDK
-    process.env.AWS_NODEJS_CONNECTION_REUSE_ENABLED = '1';
-  }
-
 }
+
